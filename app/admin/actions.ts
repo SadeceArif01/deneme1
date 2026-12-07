@@ -1,0 +1,6 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+async function requireAdmin(){const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)throw new Error("Giriş gerekli.");const {data:p}=await s.from("profiles").select("role").eq("id",user.id).single();if(p?.role!=="admin")throw new Error("Yetkisiz işlem.");return s;}
+export async function setStatus(formData:FormData){const s=await requireAdmin();const id=String(formData.get("id"));const status=String(formData.get("status"));if(!["published","rejected"].includes(status))throw new Error("Geçersiz durum.");const {error}=await s.from("listings").update({status}).eq("id",id);if(error)throw new Error("İşlem başarısız.");revalidatePath("/admin");revalidatePath("/");revalidatePath("/ilanlar");}
+export async function deleteListing(formData:FormData){const s=await requireAdmin();const id=String(formData.get("id"));const {error}=await s.from("listings").delete().eq("id",id);if(error)throw new Error("Silinemedi.");revalidatePath("/admin");revalidatePath("/");revalidatePath("/ilanlar");}

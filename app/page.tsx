@@ -1,0 +1,7 @@
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+export default async function Home() {
+ const supabase=await createClient();
+ const {data:listings}=await supabase.from("listings").select("id,title,description,created_at").eq("status","published").order("created_at",{ascending:false}).limit(6);
+ return <><section className="hero"><div className="wrap"><div className="eyebrow">CAR PARKING MULTIPLAYER 2 COMMUNITY</div><h1>GARAJINI<br/><span style={{color:"#ef3340"}}>GÖSTER.</span></h1><p>CPM2 oyuncularının buluşma noktası. Araçlarını paylaş, ilanları keşfet ve topluluğun bir parçası ol.</p><div className="actions"><Link className="btn" href="/ilan-ekle">Aracını Paylaş</Link><Link className="btn secondary" href="/ilanlar">Galeriyi Keşfet</Link></div></div></section><section className="wrap section"><div className="sectionhead"><div><div className="eyebrow">TOPLULUKTAN</div><h2>SON ARAÇ İLANLARI</h2></div><Link className="muted" href="/ilanlar">Tüm ilanlar →</Link></div><div className="grid">{(listings??[]).length ? listings!.map(x=><article className="card" key={x.id}><div className="carimg">CPM2 GARAJ</div><div className="cardbody"><h3>{x.title}</h3><p className="muted">{x.description||"Açıklama eklenmemiş."}</p><span className="tag">TOPLULUK İLANI</span></div></article>):<div className="notice">Henüz yayınlanmış ilan yok. İlk aracını paylaşan sen ol!</div>}</div></section></>;
+}

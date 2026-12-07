@@ -1,0 +1,10 @@
+"use client";
+import { useState } from "react";
+import { createBrowserClient } from "@supabase/ssr";
+export function AuthForm(){
+ const [mode,setMode]=useState<"login"|"signup">("login"); const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [username,setUsername]=useState(""); const [msg,setMsg]=useState(""); const [busy,setBusy]=useState(false);
+ async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setMsg("");const s=createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+ const result=mode==="login"?await s.auth.signInWithPassword({email,password}):await s.auth.signUp({email,password,options:{data:{username}}});
+ setBusy(false); if(result.error){setMsg(result.error.message);return;} setMsg(mode==="signup"?"Kayıt alındı. E-posta doğrulaması gerekiyorsa gelen kutunu kontrol et.":"Giriş başarılı. Sayfayı yenileyebilirsin."); if(mode==="login")window.location.href="/"; }
+ return <section className="formbox"><div className="eyebrow">CPM2 GARAJ ÜYELİĞİ</div><h1>{mode==="login"?"TEKRAR HOŞ GELDİN":"GARAJA KATIL"}</h1><p className="muted">Topluluğa katıl, araçlarını paylaş.</p><form onSubmit={submit}>{mode==="signup"&&<div className="field"><label>Kullanıcı adı</label><input required minLength={3} maxLength={24} value={username} onChange={e=>setUsername(e.target.value)} /></div>}<div className="field"><label>E-posta</label><input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></div><div className="field"><label>Şifre (en az 8 karakter)</label><input type="password" required minLength={8} value={password} onChange={e=>setPassword(e.target.value)}/></div><button className="btn" disabled={busy} style={{width:"100%"}}>{busy?"Bekle...":mode==="login"?"Giriş Yap":"Hesap Oluştur"}</button></form>{msg&&<div className="notice">{msg}</div>}<p className="muted">{mode==="login"?"Hesabın yok mu?":"Zaten hesabın var mı?"} <button className="btn secondary" onClick={()=>{setMode(mode==="login"?"signup":"login");setMsg("")}}>{mode==="login"?"Kayıt Ol":"Giriş Yap"}</button></p></section>;
+}
